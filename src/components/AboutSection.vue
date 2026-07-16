@@ -1,168 +1,174 @@
 <template>
-  <section id="skills" class="skills-section">
+  <section id="about" class="about-section">
     <div class="section-inner">
       <ScrollReveal>
         <h2 class="section-title">
-          <span class="title-icon">🪄</span> Keahlianku
-          <span class="title-icon">🪄</span>
+          <Icon
+            :icon="aboutData.icon"
+            width="28"
+            height="28"
+            class="title-icon-left"
+          />
+          {{ aboutData.title }}
+          <Icon
+            :icon="aboutData.icon"
+            width="28"
+            height="28"
+            class="title-icon-right"
+          />
         </h2>
       </ScrollReveal>
-      <div class="skills-grid">
-        <ScrollReveal
-          v-for="(skill, index) in skillsData"
-          :key="skill.name"
-          :delay="index * 100"
-        >
-          <div class="skill-card">
-            <div class="skill-icon-wrapper">
-              <span class="skill-icon">{{ skill.icon }}</span>
-              <div class="skill-level-ring">
-                <svg viewBox="0 0 36 36" class="circular-chart">
-                  <path
-                    class="circle-bg"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    class="circle-fill"
-                    :stroke-dasharray="skill.level + ', 100'"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    :class="'color-' + (index % 4)"
-                  />
-                </svg>
-                <span class="skill-percentage">{{ skill.level }}%</span>
-              </div>
-            </div>
-            <h3 class="skill-name">{{ skill.name }}</h3>
-            <p class="skill-desc">{{ skill.desc }}</p>
+      <ScrollReveal :delay="200">
+        <div class="about-card">
+          <div class="about-text">
+            <p v-for="(p, i) in aboutData.paragraphs" :key="i" v-html="p"></p>
           </div>
-        </ScrollReveal>
-      </div>
+          <div class="about-stats">
+            <div
+              v-for="stat in aboutData.stats"
+              :key="stat.label"
+              class="stat-item"
+            >
+              <span class="stat-number">{{ stat.number }}</span>
+              <span class="stat-label">{{ stat.label }}</span>
+            </div>
+          </div>
+        </div>
+      </ScrollReveal>
     </div>
   </section>
 </template>
 
 <script setup>
-import { skillsData } from "../data/portfolioData.js";
+import { Icon } from "@iconify/vue";
+import { aboutData } from "../data/portfolioData.js";
 import ScrollReveal from "./ScrollReveal.vue";
 </script>
 
 <style scoped>
-.skills-section {
-  padding: 80px 24px;
-  background: linear-gradient(180deg, #fff5f9, #ffe8f2);
+.about-section {
+  padding: 60px 16px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 .section-inner {
-  max-width: 1000px;
+  max-width: 900px;
   margin: 0 auto;
 }
 .section-title {
   text-align: center;
-  font-size: 2rem;
+  font-size: 1.4rem;
   font-weight: 700;
   color: #c2317a;
-  margin-bottom: 48px;
-  letter-spacing: 1px;
+  margin-bottom: 32px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.title-icon {
-  display: inline-block;
-  animation: iconBounce 2s ease-in-out infinite;
+.title-icon-left,
+.title-icon-right {
+  color: #ffb8d4;
+  flex-shrink: 0;
 }
-.skills-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 24px;
-}
-.skill-card {
+
+/* Card - mobile first */
+.about-card {
   background: white;
   border-radius: 20px;
-  padding: 28px 20px;
-  text-align: center;
+  padding: 24px 20px;
   box-shadow: 0 8px 30px rgba(255, 105, 180, 0.06);
-  transition: all 0.4s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
-.skill-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 16px 40px rgba(255, 105, 180, 0.15);
+.about-text p {
+  margin-bottom: 10px;
+  line-height: 1.7;
+  color: #6b4d62;
+  font-size: 0.9rem;
 }
-.skill-icon-wrapper {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 16px;
+.about-text :deep(strong) {
+  color: #e64997;
 }
-.skill-icon {
-  font-size: 2rem;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
+
+/* Stats - horizontal scroll on mobile */
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
-.skill-level-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+.stat-item {
+  background: #fff5f9;
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  transition: transform 0.3s ease;
 }
-.circular-chart {
-  width: 100%;
-  height: 100%;
+.stat-item:active {
+  transform: scale(0.95);
 }
-.circle-bg {
-  fill: none;
-  stroke: #ffe8f2;
-  stroke-width: 2.8;
-}
-.circle-fill {
-  fill: none;
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  transition: stroke-dasharray 1s ease;
-}
-.color-0 {
-  stroke: #ff69b4;
-}
-.color-1 {
-  stroke: #ff85b3;
-}
-.color-2 {
-  stroke: #ffb8d4;
-}
-.color-3 {
-  stroke: #e64997;
-}
-.skill-percentage {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 0.7rem;
+.stat-number {
+  display: block;
+  font-size: 1.3rem;
   font-weight: 700;
   color: #e64997;
-  opacity: 0;
 }
-.skill-name {
-  font-weight: 600;
-  color: #4a2040;
-  margin-bottom: 6px;
-}
-.skill-desc {
-  font-size: 0.8rem;
+.stat-label {
+  font-size: 0.7rem;
   color: #8b6d80;
 }
-@keyframes iconBounce {
-  0%,
-  100% {
-    transform: translateY(0);
+
+/* Tablet */
+@media (min-width: 640px) {
+  .about-section {
+    padding: 70px 24px;
   }
-  50% {
-    transform: translateY(-6px);
+  .section-title {
+    font-size: 1.6rem;
+    margin-bottom: 40px;
+  }
+  .about-card {
+    padding: 32px;
+    gap: 32px;
+  }
+  .about-text p {
+    font-size: 0.95rem;
+  }
+  .about-stats {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
-@media (max-width: 768px) {
+
+/* Desktop */
+@media (min-width: 768px) {
+  .about-card {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    gap: 36px;
+    align-items: center;
+    padding: 36px;
+  }
+  .about-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stat-item:hover {
+    transform: scale(1.05);
+    background: #ffe8f2;
+  }
+}
+
+@media (min-width: 1024px) {
   .section-title {
-    font-size: 1.5rem;
+    font-size: 1.8rem;
+  }
+  .about-text p {
+    font-size: 1rem;
   }
 }
 </style>

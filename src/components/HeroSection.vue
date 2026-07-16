@@ -1,67 +1,67 @@
 <template>
   <section id="hero" class="hero-section">
     <div class="hero-content">
-      <!-- Floating flowers -->
-      <div class="floating-flower flower-1">🌸</div>
-      <div class="floating-flower flower-2">🌷</div>
-      <div class="floating-flower flower-3">🪷</div>
-      <div class="floating-flower flower-4">🌺</div>
-      <div class="floating-flower flower-5">💮</div>
-      <div class="floating-flower flower-6">🌼</div>
-      <div class="floating-flower flower-7">🩷</div>
-      <div class="floating-flower flower-8">✨</div>
+      <!-- Floating elements - fewer on mobile -->
+      <div class="floating-flower flower-1">✦</div>
+      <div class="floating-flower flower-2">✧</div>
+      <div class="floating-flower flower-3">✿</div>
+      <div class="floating-flower flower-4">❋</div>
 
-      <!-- Sparkle dots -->
+      <!-- Sparkle dots - fewer -->
       <div
-        v-for="i in 20"
+        v-for="i in 12"
         :key="'sparkle-' + i"
         class="sparkle-dot"
         :style="randomSparkleStyle()"
-      >
-        ✨
-      </div>
+      ></div>
 
       <div class="hero-grid">
         <!-- Photo -->
         <div class="hero-photo-wrapper">
           <div class="photo-frame">
-            <div class="photo-crown">👑</div>
+            <div class="photo-crown">
+              <Icon
+                icon="ph:crown-fill"
+                width="32"
+                height="32"
+                color="#f0c060"
+              />
+            </div>
             <img :src="heroData.photoPath" alt="Humairah" class="hero-photo" />
-          </div>
-          <div class="photo-sparkles">
-            <span
-              v-for="i in 8"
-              :key="'ps-' + i"
-              class="photo-sparkle"
-              :style="randomPhotoSparkleStyle()"
-              >✨</span
-            >
           </div>
         </div>
 
         <!-- Text -->
         <div class="hero-text">
           <div class="hero-badge">
-            <span class="badge-dot"></span> Welcome to my kingdom 👑
+            <Icon icon="ph:sparkle-fill" width="14" height="14" />
+            Welcome to my kingdom
           </div>
           <h1 class="hero-name">
             <span class="hero-greeting">{{ heroData.greeting }}</span>
             <span class="hero-name-main">
               <span class="typewriter-text">{{ displayedName }}</span>
-              <span class="cursor-blink">|</span>
+              <span class="cursor-blink" v-if="isTypingName">|</span>
             </span>
           </h1>
-          <p class="hero-role">{{ displayedRole }}</p>
+          <p class="hero-role">
+            {{ displayedRole }}
+            <span class="cursor-blink" v-if="isTypingRole && !isTypingName"
+              >|</span
+            >
+          </p>
           <p class="hero-subtitle">{{ heroData.subtitle }}</p>
           <div class="hero-buttons">
             <button @click="$emit('scroll-to', 'contact')" class="btn-primary">
-              💌 Kenalan Yuk!
+              <Icon icon="ph:envelope-fill" width="18" height="18" />
+              Kenalan Yuk!
             </button>
             <button
               @click="$emit('scroll-to', 'portfolio')"
               class="btn-secondary"
             >
-              🌟 Lihat Prestasiku
+              <Icon icon="ph:trophy-fill" width="18" height="18" />
+              Lihat Prestasi
             </button>
           </div>
         </div>
@@ -70,7 +70,12 @@
       <!-- Scroll indicator -->
       <div class="scroll-indicator" @click="$emit('scroll-to', 'about')">
         <span class="scroll-text">scroll pelan-pelan yaa</span>
-        <span class="scroll-arrow">˅</span>
+        <Icon
+          icon="ph:caret-down-bold"
+          width="20"
+          height="20"
+          class="scroll-arrow-icon"
+        />
       </div>
     </div>
   </section>
@@ -78,6 +83,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
+import { Icon } from "@iconify/vue";
 import confetti from "canvas-confetti";
 import { heroData } from "../data/portfolioData.js";
 
@@ -85,172 +91,156 @@ defineEmits(["scroll-to"]);
 
 const displayedName = ref("");
 const displayedRole = ref("");
+const isTypingName = ref(true);
+const isTypingRole = ref(false);
 
 function randomSparkleStyle() {
   return {
     left: Math.random() * 100 + "%",
     top: Math.random() * 100 + "%",
     animationDelay: Math.random() * 5 + "s",
-    fontSize: Math.random() * 12 + 6 + "px",
-  };
-}
-
-function randomPhotoSparkleStyle() {
-  const angle = Math.random() * 360;
-  const distance = Math.random() * 60 + 30;
-  const delay = Math.random() * 3;
-  return {
-    "--angle": angle + "deg",
-    "--distance": distance + "px",
-    animationDelay: delay + "s",
+    width: Math.random() * 8 + 3 + "px",
+    height: Math.random() * 8 + 3 + "px",
   };
 }
 
 async function startTypewriter() {
+  // Type name
+  isTypingName.value = true;
   for (let i = 0; i < heroData.name.length; i++) {
     displayedName.value = heroData.name.slice(0, i + 1);
     await new Promise((r) => setTimeout(r, 120));
   }
-  await new Promise((r) => setTimeout(r, 800));
+  isTypingName.value = false;
+  await new Promise((r) => setTimeout(r, 600));
 
+  // Type role
+  isTypingRole.value = true;
   for (let i = 0; i < heroData.fullRole.length; i++) {
     displayedRole.value = heroData.fullRole.slice(0, i + 1);
-    await new Promise((r) => setTimeout(r, 40));
+    await new Promise((r) => setTimeout(r, 35));
   }
+  isTypingRole.value = false;
 
+  // Confetti
   setTimeout(() => {
     confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
+      particleCount: 80,
+      spread: 60,
+      origin: { y: 0.5 },
       colors: ["#ffb8d4", "#ff69b4", "#ffc0cb", "#ff1493", "#fff"],
+      disableForReducedMotion: true,
     });
-  }, 500);
+  }, 400);
 }
 
 onMounted(() => {
   startTypewriter();
+  // Initial small confetti
   setTimeout(() => {
     confetti({
-      particleCount: 50,
-      spread: 100,
-      origin: { y: 0.3, x: 0.5 },
-      colors: ["#ffb8d4", "#ff69b4", "#ffc0cb", "#ff1493", "#ffd1e8"],
+      particleCount: 30,
+      spread: 80,
+      origin: { y: 0.2, x: 0.5 },
+      colors: ["#ffb8d4", "#ff69b4", "#ffd1e8"],
+      disableForReducedMotion: true,
     });
-  }, 1500);
+  }, 1200);
 });
 </script>
 
 <style scoped>
 .hero-section {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 80px 24px;
+  padding: 70px 20px 40px;
   position: relative;
+  overflow: hidden;
 }
 .hero-content {
   text-align: center;
   position: relative;
+  width: 100%;
+  max-width: 1000px;
 }
 
-/* Floating flowers */
+/* Floating */
 .floating-flower {
   position: absolute;
-  font-size: 2rem;
-  opacity: 0.6;
+  font-size: 1.5rem;
+  opacity: 0.3;
   pointer-events: none;
   animation: floatFlower 6s ease-in-out infinite;
+  color: #ffb8d4;
 }
 .flower-1 {
-  top: 5%;
+  top: 8%;
   left: 5%;
   animation-delay: 0s;
-  font-size: 2.5rem;
-}
-.flower-2 {
-  top: 10%;
-  right: 8%;
-  animation-delay: 1s;
-  font-size: 2rem;
-}
-.flower-3 {
-  bottom: 20%;
-  left: 3%;
-  animation-delay: 2s;
   font-size: 1.8rem;
 }
-.flower-4 {
-  bottom: 15%;
-  right: 5%;
-  animation-delay: 0.5s;
-  font-size: 2.2rem;
-}
-.flower-5 {
-  top: 40%;
-  left: 2%;
-  animation-delay: 3s;
-  font-size: 1.5rem;
-}
-.flower-6 {
-  top: 35%;
-  right: 3%;
+.flower-2 {
+  top: 15%;
+  right: 8%;
   animation-delay: 1.5s;
-  font-size: 1.6rem;
-}
-.flower-7 {
-  bottom: 35%;
-  left: 8%;
-  animation-delay: 2.5s;
   font-size: 1.4rem;
 }
-.flower-8 {
-  top: 50%;
-  right: 2%;
+.flower-3 {
+  bottom: 25%;
+  left: 3%;
+  animation-delay: 3s;
+  font-size: 1.3rem;
+}
+.flower-4 {
+  bottom: 20%;
+  right: 5%;
   animation-delay: 0.8s;
-  font-size: 1.7rem;
+  font-size: 1.6rem;
 }
 
 .sparkle-dot {
   position: absolute;
   pointer-events: none;
+  background: #ffb8d4;
+  border-radius: 50%;
   animation: sparkleFloat 3s ease-in-out infinite;
-  opacity: 0.7;
+  opacity: 0.5;
 }
 
-/* Hero grid */
+/* Grid - mobile first */
 .hero-grid {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 60px;
-  flex-wrap: wrap;
+  gap: 30px;
 }
 
-/* Photo */
+/* Photo - mobile first */
 .hero-photo-wrapper {
   position: relative;
 }
 .photo-frame {
   position: relative;
-  width: 250px;
-  height: 250px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
-  padding: 8px;
+  padding: 6px;
   background: linear-gradient(45deg, #ffb8d4, #ff69b4, #ffb8d4, #ff85b3);
   background-size: 300% 300%;
   animation: gradientShift 4s ease infinite;
   box-shadow:
-    0 0 40px rgba(255, 105, 180, 0.3),
-    0 0 80px rgba(255, 105, 180, 0.15);
+    0 0 30px rgba(255, 105, 180, 0.25),
+    0 0 60px rgba(255, 105, 180, 0.1);
 }
 .photo-crown {
   position: absolute;
-  top: -25px;
+  top: -20px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 2rem;
   z-index: 3;
   animation: crownBounce 2s ease-in-out infinite;
 }
@@ -259,54 +249,36 @@ onMounted(() => {
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  border: 5px solid white;
-}
-.photo-sparkles {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-}
-.photo-sparkle {
-  position: absolute;
-  font-size: 1rem;
-  animation: photoSparkleOrbit 3s linear infinite;
+  border: 4px solid white;
 }
 
-/* Hero text */
+/* Text - mobile first */
 .hero-text {
-  text-align: left;
-  max-width: 500px;
+  text-align: center;
+  max-width: 100%;
+  padding: 0 10px;
 }
 .hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #ffe8f2;
-  padding: 8px 18px;
+  padding: 6px 16px;
   border-radius: 20px;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: #c2317a;
   font-weight: 500;
-  margin-bottom: 16px;
-}
-.badge-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ff69b4;
-  animation: pulse 2s ease-in-out infinite;
+  margin-bottom: 14px;
 }
 .hero-name {
-  font-size: 2.8rem;
+  font-size: 1.8rem;
   font-weight: 800;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   line-height: 1.3;
 }
 .hero-greeting {
   display: block;
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: #6b4d62;
   font-weight: 500;
 }
@@ -323,63 +295,66 @@ onMounted(() => {
 .cursor-blink {
   color: #ff69b4;
   animation: blink 0.8s step-end infinite;
+  font-weight: 300;
 }
 .hero-role {
-  font-size: 1.1rem;
+  font-size: 0.85rem;
   color: #6b4d62;
-  margin-bottom: 8px;
-  min-height: 1.5em;
+  margin-bottom: 6px;
+  min-height: 1.4em;
+  line-height: 1.5;
 }
 .hero-subtitle {
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   color: #8b6d80;
-  margin-bottom: 24px;
-  line-height: 1.6;
+  margin-bottom: 20px;
+  line-height: 1.5;
 }
 .hero-buttons {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 22px;
+  border-radius: 25px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  border: none;
 }
 .btn-primary {
   background: linear-gradient(135deg, #ff69b4, #ff85b3);
   color: white;
-  border: none;
-  padding: 14px 28px;
-  border-radius: 30px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 25px rgba(255, 105, 180, 0.3);
-  font-family: inherit;
+  box-shadow: 0 6px 20px rgba(255, 105, 180, 0.25);
 }
 .btn-primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 35px rgba(255, 105, 180, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(255, 105, 180, 0.35);
 }
 .btn-secondary {
   background: white;
   color: #e64997;
-  border: 2px solid #ffb8d4;
-  padding: 14px 28px;
-  border-radius: 30px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: inherit;
+  border: 1.5px solid #ffb8d4;
 }
 .btn-secondary:hover {
   background: #fff5f9;
-  transform: translateY(-3px);
-  border-color: #ff69b4;
+  transform: translateY(-2px);
 }
 
 /* Scroll indicator */
 .scroll-indicator {
   position: absolute;
-  bottom: -40px;
+  bottom: -60px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -389,12 +364,11 @@ onMounted(() => {
   animation: scrollHint 2s ease-in-out infinite;
 }
 .scroll-text {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: #8b6d80;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
-.scroll-arrow {
-  font-size: 1.5rem;
+.scroll-arrow-icon {
   color: #ff85b3;
 }
 
@@ -404,25 +378,19 @@ onMounted(() => {
   100% {
     transform: translateY(0) rotate(0deg);
   }
-  25% {
-    transform: translateY(-20px) rotate(5deg);
-  }
   50% {
-    transform: translateY(-10px) rotate(-3deg);
-  }
-  75% {
-    transform: translateY(-25px) rotate(2deg);
+    transform: translateY(-15px) rotate(5deg);
   }
 }
 @keyframes sparkleFloat {
   0%,
   100% {
-    transform: translateY(0) scale(1);
-    opacity: 0.3;
+    transform: translateY(0) scale(0.8);
+    opacity: 0.2;
   }
   50% {
-    transform: translateY(-15px) scale(1.5);
-    opacity: 0.8;
+    transform: translateY(-10px) scale(1.3);
+    opacity: 0.7;
   }
 }
 @keyframes gradientShift {
@@ -442,27 +410,7 @@ onMounted(() => {
     transform: translateX(-50%) translateY(0);
   }
   50% {
-    transform: translateX(-50%) translateY(-8px);
-  }
-}
-@keyframes photoSparkleOrbit {
-  0% {
-    transform: rotate(var(--angle)) translateX(var(--distance)) scale(0);
-    opacity: 0;
-  }
-  20% {
-    transform: rotate(var(--angle)) translateX(var(--distance)) scale(1);
-    opacity: 1;
-  }
-  80% {
-    transform: rotate(calc(var(--angle) + 360deg)) translateX(var(--distance))
-      scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(calc(var(--angle) + 360deg)) translateX(var(--distance))
-      scale(0);
-    opacity: 0;
+    transform: translateX(-50%) translateY(-6px);
   }
 }
 @keyframes blink {
@@ -474,40 +422,53 @@ onMounted(() => {
     opacity: 0;
   }
 }
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
 @keyframes scrollHint {
   0%,
   100% {
-    opacity: 0.6;
+    opacity: 0.5;
     transform: translateX(-50%) translateY(0);
   }
   50% {
     opacity: 1;
-    transform: translateX(-50%) translateY(10px);
+    transform: translateX(-50%) translateY(6px);
   }
 }
 
-@media (max-width: 768px) {
+/* Tablet & Desktop */
+@media (min-width: 640px) {
   .hero-grid {
-    flex-direction: column;
-    gap: 30px;
+    flex-direction: row;
+    gap: 50px;
   }
   .hero-text {
-    text-align: center;
+    text-align: left;
+    max-width: 450px;
+    padding: 0;
   }
   .hero-buttons {
-    justify-content: center;
+    justify-content: flex-start;
   }
   .hero-name {
-    font-size: 2rem;
+    font-size: 2.5rem;
+  }
+  .photo-frame {
+    width: 220px;
+    height: 220px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-name {
+    font-size: 2.8rem;
+  }
+  .photo-frame {
+    width: 250px;
+    height: 250px;
+  }
+  .hero-role {
+    font-size: 1rem;
+  }
+  .hero-subtitle {
+    font-size: 0.95rem;
   }
 }
 </style>
