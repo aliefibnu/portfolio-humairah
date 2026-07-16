@@ -14,7 +14,7 @@ export const heroData = {
   greeting: "Haii! Aku",
   name: "Humairah",
   fullRole:
-    "Photo & Video Editor | Story Teller | Putri Pelajar Kota Medan 2026",
+    "Photo & Video Editor | Story Teller | Putri Pelajar Kota Medan 2025",
   subtitle:
     "Photo & Video Editor yang suka menggambar, makeup, dan mendengarkan dongeng",
   photoPath: "/photo-profile.png",
